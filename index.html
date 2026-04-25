@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>年号・年齢計算アプリ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --secondary-color: #a855f7;
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+                radial-gradient(at 50% 0%, hsla(225,39%,30%,0.5) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, hsla(339,49%,30%,0.5) 0, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #c084fc, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .converter-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 0.5rem 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        .input-wrapper input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-size: 1.25rem;
+            font-weight: 600;
+            padding: 0.5rem 0;
+            outline: none;
+            width: 100%;
+        }
+
+        .input-wrapper select {
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-size: 1.1rem;
+            font-weight: 500;
+            padding: 0.5rem 0;
+            outline: none;
+            margin-right: 1rem;
+            cursor: pointer;
+        }
+
+        .input-wrapper select option {
+            background: var(--bg-color);
+            color: var(--text-main);
+        }
+
+        .unit {
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-left: 0.5rem;
+        }
+
+        .exchange-icon {
+            display: flex;
+            justify-content: center;
+            margin: -0.5rem 0 1rem;
+            color: var(--text-muted);
+        }
+
+        .exchange-icon svg {
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 50%;
+            padding: 6px;
+            border: 1px solid var(--border-color);
+            width: 36px;
+            height: 36px;
+            transition: transform 0.3s ease;
+        }
+
+        .exchange-icon svg:hover {
+            transform: rotate(180deg);
+        }
+
+        .result-section {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .age-display, .zodiac-display {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .age-display:hover, .zodiac-display:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .age-label, .zodiac-label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .age-value, .zodiac-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: baseline;
+            gap: 0.25rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .age-unit {
+            font-size: 1rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .age-note {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        /* Animations */
+        @keyframes pop {
+            0% { transform: scale(0.9); opacity: 0.5; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .pop {
+            animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Hide arrows on number inputs */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        @media (max-width: 480px) {
+            .result-section {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>年号換算・年齢計算</h1>
+            <p>西暦と和暦を相互に変換し、年齢を計算します。</p>
+        </header>
+
+        <main class="converter-card">
+            <div class="input-group">
+                <label for="western-year">西暦 (Western Year)</label>
+                <div class="input-wrapper">
+                    <input type="number" id="western-year" placeholder="例: 2026" min="1868" max="2100">
+                    <span class="unit">年</span>
+                </div>
+            </div>
+
+            <div class="exchange-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="11 17 7 21 3 17"></polyline>
+                  <line x1="7" y1="21" x2="7" y2="9"></line>
+                  <polyline points="13 7 17 3 21 7"></polyline>
+                  <line x1="17" y1="3" x2="17" y2="15"></line>
+                </svg>
+            </div>
+
+            <div class="input-group">
+                <label>和暦 (Japanese Era)</label>
+                <div class="input-wrapper japanese-wrapper">
+                    <select id="era-select">
+                        <option value="reiwa">令和 (2019-)</option>
+                        <option value="heisei">平成 (1989-2019)</option>
+                        <option value="showa">昭和 (1926-1989)</option>
+                        <option value="taisho">大正 (1912-1926)</option>
+                        <option value="meiji">明治 (1868-1912)</option>
+                    </select>
+                    <input type="number" id="japanese-year" placeholder="例: 8" min="1">
+                    <span class="unit">年</span>
+                </div>
+            </div>
+
+            <div class="result-section">
+                <div class="age-display">
+                    <span class="age-label" id="age-label">今年の年齢</span>
+                    <div class="age-value"><span id="age-result">--</span> <span class="age-unit">歳</span></div>
+                    <div class="age-note">※誕生日を迎えた場合の年齢</div>
+                </div>
+                <div class="zodiac-display">
+                    <span class="zodiac-label">干支 (十二支)</span>
+                    <div class="zodiac-value" id="zodiac-result">--</div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const CURRENT_YEAR = new Date().getFullYear();
+
+        document.getElementById('age-label').textContent = `今年の年齢 (${CURRENT_YEAR}年基準)`;
+
+        const westernYearInput = document.getElementById('western-year');
+        const eraSelect = document.getElementById('era-select');
+        const japaneseYearInput = document.getElementById('japanese-year');
+        const ageResult = document.getElementById('age-result');
+        const zodiacResult = document.getElementById('zodiac-result');
+
+        const eras = [
+            { name: 'reiwa', start: 2019, label: '令和' },
+            { name: 'heisei', start: 1989, label: '平成' },
+            { name: 'showa', start: 1926, label: '昭和' },
+            { name: 'taisho', start: 1912, label: '大正' },
+            { name: 'meiji', start: 1868, label: '明治' }
+        ];
+
+        // 干支 (十二支)
+        const zodiacSigns = ['申', '酉', '戌', '亥', '子', '丑', '寅', '卯', '辰', '巳', '午', '未'];
+
+        function getZodiac(year) {
+            if (!year || year < 1) return '--';
+            return zodiacSigns[year % 12];
+        }
+
+        function convertWesternToJapanese(year) {
+            if (!year || year < 1868) return null;
+            
+            for (let era of eras) {
+                if (year >= era.start) {
+                    let jYear = year - era.start + 1;
+                    return { era: era.name, year: jYear };
+                }
+            }
+            return null;
+        }
+
+        function convertJapaneseToWestern(eraName, jYear) {
+            if (!jYear || jYear < 1) return null;
+            const era = eras.find(e => e.name === eraName);
+            if (!era) return null;
+            
+            return era.start + jYear - 1;
+        }
+
+        function updateFromWestern() {
+            const wYear = parseInt(westernYearInput.value);
+            
+            if (isNaN(wYear)) {
+                clearResults();
+                japaneseYearInput.value = '';
+                return;
+            }
+
+            const jDate = convertWesternToJapanese(wYear);
+            if (jDate) {
+                eraSelect.value = jDate.era;
+                japaneseYearInput.value = jDate.year;
+            } else {
+                japaneseYearInput.value = '';
+            }
+            
+            updateInfo(wYear);
+        }
+
+        function updateFromJapanese() {
+            const eraName = eraSelect.value;
+            const jYear = parseInt(japaneseYearInput.value);
+            
+            if (isNaN(jYear)) {
+                clearResults();
+                westernYearInput.value = '';
+                return;
+            }
+
+            const wYear = convertJapaneseToWestern(eraName, jYear);
+            if (wYear) {
+                westernYearInput.value = wYear;
+                updateInfo(wYear);
+            }
+        }
+
+        function updateInfo(wYear) {
+            if (!wYear) {
+                clearResults();
+                return;
+            }
+            
+            const age = CURRENT_YEAR - wYear;
+            ageResult.textContent = age >= 0 ? age : 0;
+            zodiacResult.textContent = getZodiac(wYear);
+            
+            // アニメーション効果を追加
+            ageResult.classList.remove('pop');
+            zodiacResult.classList.remove('pop');
+            void ageResult.offsetWidth; // リフローをトリガー
+            ageResult.classList.add('pop');
+            zodiacResult.classList.add('pop');
+        }
+
+        function clearResults() {
+            ageResult.textContent = '--';
+            zodiacResult.textContent = '--';
+        }
+
+        // イベントリスナーの登録
+        westernYearInput.addEventListener('input', updateFromWestern);
+        japaneseYearInput.addEventListener('input', updateFromJapanese);
+        eraSelect.addEventListener('change', () => {
+            if (japaneseYearInput.value) {
+                updateFromJapanese();
+            }
+        });
+
+        // 初期化（現在の年をセット）
+        westernYearInput.value = CURRENT_YEAR;
+        updateFromWestern();
+    </script>
+</body>
+</html>
